@@ -3,6 +3,11 @@ const { test, expect } = require('@playwright/test');
 const ADMIN = { email: 'e2e-admin@example.com', password: 'e2e-test-password' };
 const SHOTS = 'test-results/shots';
 
+// Само предстоящите епизоди се предлагат във формата, затова тестовете не зависят от конкретна дата.
+const { EPISODES, sofiaToday } = require('../src/episodes');
+const UP = EPISODES.filter((e) => e.date >= sofiaToday());
+const [E1, E2, E3] = UP;
+
 async function adminToken(request) {
   const res = await request.post('/api/admin/login', { data: ADMIN });
   expect(res.ok()).toBeTruthy();
@@ -88,7 +93,7 @@ test('registration form validates on the client and sends nothing', async ({ pag
 test('registering with an email and with a phone is stored and shown in the admin API', async ({ page, request }) => {
   await page.goto('/');
   // Избираме епизод 3 от списъка и попълваме формата с имейл, първи път и две роли за помощ.
-  await page.selectOption('#r-ep', '3');
+  await page.selectOption('#r-ep', String(E1.id));
   await page.fill('#r-name', 'Иван Петров');
   await page.fill('#r-contact', 'ivan@example.com');
   await page.check('#r-first');
@@ -97,12 +102,12 @@ test('registering with an email and with a phone is stored and shown in the admi
   await page.locator('#reg-form button[type=submit]').click();
   await expect(page.locator('#reg-ok')).toBeVisible();
   await expect(page.locator('#ok-title')).toContainText('Записахме те, Иван');
-  await expect(page.locator('#ok-text')).toContainText('Кога Бог се отказва от теб?');
+  await expect(page.locator('#ok-text')).toContainText(E1.question);
 
   // „Запиши още някого“ връща празна форма; втори запис с телефон.
   await page.click('#reg-again');
   await expect(page.locator('#reg-form')).toBeVisible();
-  await page.selectOption('#r-ep', '4'); // не зависи от датата: следващият епизод се сменя с времето
+  await page.selectOption('#r-ep', String(E2.id)); // не зависи от датата: следващият епизод се сменя с времето
   await page.fill('#r-name', 'Елена Георгиева');
   await page.fill('#r-contact', '0888 123 456');
   await page.locator('#reg-form button[type=submit]').click();
@@ -112,7 +117,7 @@ test('registering with an email and with a phone is stored and shown in the admi
   const rows = await (await request.get('/api/admin/registrations', { headers: auth(token) })).json();
   expect(rows).toHaveLength(2);
   const ivan = rows.find((r) => r.name === 'Иван Петров');
-  expect(ivan).toMatchObject({ episode_id: 3, email: 'ivan@example.com', phone: '', first_time: true, status: 'new' });
+  expect(ivan).toMatchObject({ episode_id: E1.id, email: 'ivan@example.com', phone: '', first_time: true, status: 'new' });
   expect(ivan.help.sort()).toEqual(['greet', 'tech']);
   const elena = rows.find((r) => r.name === 'Елена Георгиева');
   expect(elena).toMatchObject({ phone: '0888 123 456', email: '', first_time: false });
@@ -226,7 +231,7 @@ test('admin panel at /admin/: login, see submissions, change status, filter, exp
   await expect(page.locator('#regBody tr', { hasText: 'Иван Петров' }).locator('select')).toHaveValue('contacted');
 
   // филтър по епизод
-  await page.selectOption('#fEpisode', '3');
+  await page.selectOption('#fEpisode', String(E1.id));
   await expect(page.locator('#regCount')).toHaveText('1');
   await page.selectOption('#fEpisode', '');
   await expect(page.locator('#regCount')).toHaveText('2');
@@ -255,12 +260,12 @@ test('admin panel at /admin/: login, see submissions, change status, filter, exp
 test('invite message is built from the chosen episode and copies', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await page.selectOption('#r-ep', '5');
-  await expect(page.locator('#inv-msg')).toContainText('Кой е непростимият грях?');
+  await page.selectOption('#r-ep', String(E3.id));
+  await expect(page.locator('#inv-msg')).toContainText(E3.question);
   await page.click('#copy-msg');
   await expect(page.locator('#copy-msg .lbl')).toHaveText('Копирано ✓');
   const clip = await page.evaluate(() => navigator.clipboard.readText());
-  expect(clip).toContain('Кой е непростимият грях?');
+  expect(clip).toContain(E3.question);
   expect(clip).not.toMatch(/https?:\/\//);
 });
 
