@@ -15,15 +15,11 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['mob
       await expect(page.locator('#ep-list .ep-play')).toHaveCount(5);
       expect(yt).toEqual([]);
 
-      // десктоп: редът не е скролнат (предишните се виждат отляво); мобилно: отляво е текущият (последният минал) епизод
-      const left = await page.evaluate(() => { const l = document.getElementById('ep-list'); const r = l.getBoundingClientRect(); const c = [...l.children].find((el) => el.getBoundingClientRect().right > r.left + 20); return { scrollLeft: l.scrollLeft, no: c && c.querySelector('.ep-no').textContent }; });
-      if (viewport.width < 640) {
-        const past = EPISODES.filter((e) => e.date < sofiaToday());
-        const cur = past[past.length - 1];
-        if (cur) expect(left.no).toContain(String(cur.id).padStart(2, '0'));
-      } else {
-        expect(left.scrollLeft).toBeLessThanOrEqual(8);
-      }
+      // отляво е: десктоп последните 3 минали епизода (+ следващият), мобилно текущият (последният минал)
+      const left = await page.evaluate(() => { const l = document.getElementById('ep-list'); const r = l.getBoundingClientRect(); const c = [...l.children].find((el) => el.getBoundingClientRect().right > r.left + 20); return c.querySelector('.ep-no').textContent; });
+      const nextIdx = EPISODES.findIndex((e) => e.date >= sofiaToday());
+      const startIdx = Math.max(0, (nextIdx < 0 ? EPISODES.length : nextIdx) - (viewport.width < 640 ? 1 : 3));
+      expect(left).toContain(String(EPISODES[startIdx].id).padStart(2, '0'));
 
       // карта на епизода
       await page.locator('#ep-list .ep-play').nth(4).scrollIntoViewIfNeeded();

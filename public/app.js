@@ -128,13 +128,10 @@ function boot(EPISODES) {
   dlg.addEventListener('click', function (e) { if (e.target === dlg) closeVideo(); });
   dlg.addEventListener('close', function () { frame.innerHTML = ''; });
 
-  // Редът с епизоди не се скролва автоматично на десктоп: отляво се виждат предишните епизоди, следващият е в кадър
-  // На мобилно няма място за всички: показваме текущия (последния минал) епизод и следващия
-  if (window.matchMedia('(max-width: 639px)').matches) {
-    var cur = null;
-    EPISODES.forEach(function (e, i) { if (e.date < today) cur = list.children[i]; });
-    if (cur) list.scrollLeft += cur.getBoundingClientRect().left - list.getBoundingClientRect().left - 4;
-  }
+  // Какво се вижда в реда с епизоди: на десктоп последните 3 минали + следващият, на мобилно текущият (последният минал) + следващият
+  var nextIdx = next ? EPISODES.findIndex(function (e) { return e.id === next.id; }) : EPISODES.length;
+  var startIdx = Math.max(0, nextIdx - (window.matchMedia('(max-width: 639px)').matches ? 1 : 3));
+  if (startIdx > 0) list.scrollLeft += list.children[startIdx].getBoundingClientRect().left - list.getBoundingClientRect().left - 4;
   document.querySelectorAll('.arrow').forEach(function (b) {
     b.addEventListener('click', function () {
       list.scrollBy({ left: Number(b.dataset.dir) * (list.clientWidth * 0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
