@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { EPISODES, sofiaToday } = require('../src/episodes');
 
-const ID = '5TNDowEkkp8'; // видеото в hero и в голямия плейър (Епизод 4)
+const ID = 'OPx-aA-bzdU'; // видеото в hero и в голямия плейър (Епизод 5)
 
 for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]]) {
   test.describe(name, () => {
@@ -12,7 +12,7 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['mob
       const yt = [];
       page.on('request', (r) => { if (/youtube|ytimg|googlevideo/.test(r.url())) yt.push(r.url()); });
       await page.goto('/');
-      await expect(page.locator('#ep-list .ep-play')).toHaveCount(4);
+      await expect(page.locator('#ep-list .ep-play')).toHaveCount(5);
       expect(yt).toEqual([]);
 
       // десктоп: редът не е скролнат (предишните се виждат отляво); мобилно: отляво е текущият (последният минал) епизод
@@ -26,8 +26,8 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['mob
       }
 
       // карта на епизода
-      await page.locator('#ep-list .ep-play').nth(3).scrollIntoViewIfNeeded();
-      await page.locator('#ep-list .ep-play').nth(3).click();
+      await page.locator('#ep-list .ep-play').nth(4).scrollIntoViewIfNeeded();
+      await page.locator('#ep-list .ep-play').nth(4).click();
       const dlg = page.locator('#vdlg');
       await expect(dlg).toBeVisible();
       await expect(dlg.locator('iframe')).toHaveAttribute('src', new RegExp('youtube-nocookie[.]com/embed/' + ID + '[?]autoplay=1'));
