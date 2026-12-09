@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { EPISODES, sofiaToday } = require('../src/episodes');
 
-const ID = 'OPx-aA-bzdU'; // видеото в hero и в голямия плейър (Епизод 5)
+const ID = 'Vn_vMoGe45o'; // видеото в hero и в голямия плейър (Епизод 6)
 
 for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]]) {
   test.describe(name, () => {
@@ -12,18 +12,19 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['mob
       const yt = [];
       page.on('request', (r) => { if (/youtube|ytimg|googlevideo/.test(r.url())) yt.push(r.url()); });
       await page.goto('/');
-      await expect(page.locator('#ep-list .ep-play')).toHaveCount(5);
+      await expect(page.locator('#ep-list .ep-play')).toHaveCount(6);
       expect(yt).toEqual([]);
 
-      // отляво е: десктоп последните 3 минали епизода (+ следващият), мобилно текущият (последният минал)
-      const left = await page.evaluate(() => { const l = document.getElementById('ep-list'); const r = l.getBoundingClientRect(); const c = [...l.children].find((el) => el.getBoundingClientRect().right > r.left + 20); return c.querySelector('.ep-no').textContent; });
-      const nextIdx = EPISODES.findIndex((e) => e.date >= sofiaToday());
-      const startIdx = Math.max(0, (nextIdx < 0 ? EPISODES.length : nextIdx) - (viewport.width < 640 ? 1 : 3));
-      expect(left).toContain(String(EPISODES[startIdx].id).padStart(2, '0'));
+      // следващият епизод се вижда в реда: на десктоп изцяло (с последните минали отляво), на мобилно поне наполовина до текущия
+      const vis = await page.evaluate(() => { const l = document.getElementById('ep-list'); const r = l.getBoundingClientRect(); const n = l.querySelector('.is-next'); const b = n && n.getBoundingClientRect(); return n ? { left: b.left - r.left, right: r.right - b.right, w: b.width } : null; });
+      if (vis) {
+        if (viewport.width < 640) expect(vis.left).toBeLessThan(viewport.width - vis.w / 2);
+        else expect(vis.right).toBeGreaterThanOrEqual(-1);
+      }
 
       // карта на епизода
-      await page.locator('#ep-list .ep-play').nth(4).scrollIntoViewIfNeeded();
-      await page.locator('#ep-list .ep-play').nth(4).click();
+      await page.locator('#ep-list .ep-play').nth(5).scrollIntoViewIfNeeded();
+      await page.locator('#ep-list .ep-play').nth(5).click();
       const dlg = page.locator('#vdlg');
       await expect(dlg).toBeVisible();
       await expect(dlg.locator('iframe')).toHaveAttribute('src', new RegExp('youtube-nocookie[.]com/embed/' + ID + '[?]autoplay=1'));

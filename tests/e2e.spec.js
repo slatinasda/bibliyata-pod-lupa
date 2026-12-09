@@ -6,7 +6,8 @@ const SHOTS = 'test-results/shots';
 // Само предстоящите епизоди се предлагат във формата, затова тестовете не зависят от конкретна дата.
 const { EPISODES, sofiaToday } = require('../src/episodes');
 const UP = EPISODES.filter((e) => e.date >= sofiaToday());
-const [E1, E2] = UP;
+const E1 = UP[0];
+const E2 = UP[1] || UP[0]; // в края на сезона остава един предстоящ епизод
 const E3 = UP[UP.length - 1]; // последният предстоящ епизод (за теста на поканата)
 
 async function adminToken(request) {
@@ -233,7 +234,7 @@ test('admin panel at /admin/: login, see submissions, change status, filter, exp
 
   // филтър по епизод
   await page.selectOption('#fEpisode', String(E1.id));
-  await expect(page.locator('#regCount')).toHaveText('1');
+  await expect(page.locator('#regCount')).toHaveText(E2 === E1 ? '2' : '1');
   await page.selectOption('#fEpisode', '');
   await expect(page.locator('#regCount')).toHaveText('2');
 

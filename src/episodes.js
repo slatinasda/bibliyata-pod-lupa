@@ -14,7 +14,7 @@ const EPISODES = [
   { id: 3, date: '2026-11-14', host: 'Мирослав Милков', question: 'Кога Бог се отказва от теб?', video: { id: 'zKwsO2JjNXs', uploaded: '2026-11-17', duration: 'PT48M53S', btn: [75, 55] } },
   { id: 4, date: '2026-11-21', host: 'Стоян Петков', question: 'Как ни изпитва Бог?', video: { id: '5TNDowEkkp8', uploaded: '2026-11-26', duration: 'PT50M1S', btn: [79, 62] } },
   { id: 5, date: '2026-11-28', host: 'Михаил Гърков', question: 'Кой е непростимият грях?', video: { id: 'OPx-aA-bzdU', uploaded: '2026-12-03', duration: 'PT45M24S', btn: [73, 62] } },
-  { id: 6, date: '2026-12-05', host: 'Стоян Петков', question: 'Защо Исус трябваше да умре?' },
+  { id: 6, date: '2026-12-05', host: 'Стоян Петков', question: 'Защо Исус трябваше да умре?', video: { id: 'Vn_vMoGe45o', uploaded: '2026-12-06', duration: 'PT41M44S', btn: [77, 70] } },
   {
     id: 7,
     date: '2026-12-12',
